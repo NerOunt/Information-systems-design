@@ -1,0 +1,116 @@
+package com.student.repository.file;
+
+import com.student.mapper.Mapper;
+import com.student.model.Student;
+import com.student.model.StudentShort;
+import com.student.repository.IStudentRepository;
+import com.student.serializer.IStudentSerializer;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+public class StudentRepositoryFile implements IStudentRepository {
+  private IStudentSerializer serializer;
+  private final Mapper mapper;
+  private List<Student> students;
+
+  public StudentRepositoryFile(IStudentSerializer serializer, Mapper mapper) {
+    this.serializer = Objects.requireNonNull(serializer);
+    this.mapper = Objects.requireNonNull(mapper);
+    readAll();
+  }
+
+  public void setSerializer(IStudentSerializer serializer) {
+    this.serializer = Objects.requireNonNull(serializer);
+  }
+
+  public IStudentSerializer getSerializer() {
+    return serializer;
+  }
+
+  public final void readAll() {
+    List<Student> loaded = new ArrayList<>(serializer.readAll());
+    Set<Integer> ids = new HashSet<>();
+    for (Student student : loaded) {
+      if (student.getId() <= 0 || !ids.add(student.getId())) {
+        throw new IllegalArgumentException("В файле найден нулевой или повторный ID");
+      }
+    }
+    students = loaded;
+  }
+
+  public void writeAll() {
+    save();
+  }
+
+  private void save() {
+    serializer.writeAll(students);
+  }
+
+  @Override
+  public Student getByID(int id) {
+    return students.stream().filter(student -> student.getId() == id).findFirst().orElse(null);
+  }
+
+  @Override
+  public Student getByPhone(String phone) {
+    return students.stream()
+        .filter(student -> student.getPhone().equals(phone))
+        .findFirst()
+        .orElse(null);
+  }
+
+  @Override
+  public int getCount() {
+    return students.size();
+  }
+
+  @Override
+  public List<StudentShort> getShortListKN(int k, int n) {
+    if (k < 1 || n < 1) {
+      throw new IllegalArgumentException("Номер страницы и размер должны быть положительными");
+    }
+    return students.stream().skip((long) (k - 1) * n).limit(n).map(mapper::toShortStudent).toList();
+  }
+
+  public void sortByLastName() {
+    students.sort(Comparator.comparing(Student::getLastName).thenComparingInt(Student::getId));
+    save();
+  }
+
+  @Override
+  public void add(Student student) {
+    Objects.requireNonNull(student, "Не задан студент");
+    if (students.stream().anyMatch(existing -> existing == student)) {
+      throw new IllegalArgumentException("Этот объект студента уже добавлен");
+    }
+    int maximum = students.stream().mapToInt(Student::getId).max().orElse(0);
+    student.setId(Math.addExact(maximum, 1));
+    students.add(student);
+    save();
+  }
+
+  @Override
+  public void update(Student student) {
+    Objects.requireNonNull(student, "Не задан студент");
+    for (int i = 0; i < students.size(); i++) {
+      if (students.get(i).getId() == student.getId()) {
+        students.set(i, student);
+        save();
+        return;
+      }
+    }
+    throw new IllegalArgumentException("Студент с ID " + student.getId() + " не найден");
+  }
+
+  @Override
+  public void deleteByID(int id) {
+    if (!students.removeIf(student -> student.getId() == id)) {
+      throw new IllegalArgumentException("Студент с ID " + id + " не найден");
+    }
+    save();
+  }
+}
