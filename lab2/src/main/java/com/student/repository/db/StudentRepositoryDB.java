@@ -3,7 +3,6 @@ package com.student.repository.db;
 import com.student.model.StudentRecord;
 import com.student.model.StudentShortRecord;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -12,18 +11,10 @@ import java.util.List;
 import java.util.Objects;
 
 public class StudentRepositoryDB {
-  private final String url;
-  private final String user;
-  private final String password;
-
-  public StudentRepositoryDB(String url, String user, String password) {
-    this.url = url;
-    this.user = user;
-    this.password = password;
-  }
+  public StudentRepositoryDB() {}
 
   private Connection getConnection() throws SQLException {
-    return DriverManager.getConnection(url, user, password);
+    return DatabaseConnectionManager.INSTANCE.getConnection();
   }
 
   public StudentRecord getById(int id) throws SQLException {
