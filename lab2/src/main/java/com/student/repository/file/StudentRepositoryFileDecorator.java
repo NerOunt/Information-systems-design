@@ -3,22 +3,21 @@ package com.student.repository.file;
 import com.student.model.Student;
 import com.student.model.StudentShort;
 import com.student.repository.IStudentRepository;
-import com.student.repository.db.StudentRepositoryDBAdapter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
 
 public class StudentRepositoryFileDecorator implements IStudentRepository {
-  private final StudentRepositoryDBAdapter repository;
+  private final IStudentRepository repository;
   private Predicate<StudentShort> shortFilter;
   private Comparator<StudentShort> shortComparator;
 
-  public StudentRepositoryFileDecorator(StudentRepositoryDBAdapter repository) {
+  public StudentRepositoryFileDecorator(IStudentRepository repository) {
     this.repository = repository;
   }
 
   public StudentRepositoryFileDecorator(
-      StudentRepositoryDBAdapter repository,
+      IStudentRepository repository,
       Predicate<StudentShort> shortFilter,
       Comparator<StudentShort> shortComparator) {
     this.repository = repository;
