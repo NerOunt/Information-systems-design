@@ -1,0 +1,48 @@
+sequenceDiagram
+    actor User as Пользователь
+    participant HC as HomeController
+    participant DC as DeleteStudentController
+    participant Home as HomeFrame
+    participant Repo as StudentRepositoryListenedDecorator
+    participant Base as IStudentRepository
+    participant Detail as DetailController
+    participant DV as DetailFrame
+    User->>Home: Удалить выбранную строку
+    Home->>HC: callback onDelete
+    HC->>HC: selectedId()
+    HC->>DC: new DeleteStudentController(repo, owner), delete(id)
+    DC->>Repo: getByID(id)
+    Repo->>Base: getByID(id)
+    Base-->>DC: Student или null (через декоратор)
+    alt Студент не найден
+        DC->>Home: showError(...)
+    else Найден
+        DC->>Home: confirm(ФИО, телефон, ID)
+        Home-->>DC: да или нет
+        alt Пользователь подтвердил
+            DC->>Repo: deleteByID(id)
+            Repo->>Base: deleteByID(id), сохранение
+            alt Сохранение успешно
+                Base-->>Repo: успех
+                Repo->>HC: onChanged()
+                HC->>Repo: getCount()
+                HC->>HC: ограничить currentPage числом страниц
+                HC->>Repo: getShortListKN(currentPage, size)
+                Repo-->>HC: актуальный краткий список
+                HC->>Home: setData(rows), updatePagination(...)
+                opt Карточка удалённого студента открыта
+                    Repo->>Detail: onChanged()
+                    Detail->>Repo: getByID(id)
+                    Repo-->>Detail: null
+                    Detail->>Repo: removeListener(this)
+                    Detail->>DV: dispose()
+                end
+            else Ошибка хранилища
+                Base-->>DC: исключение через декоратор
+                DC->>Home: showError(...)
+                Note over Repo,Home: Уведомление об успехе не отправляется
+            end
+        else Отмена
+            Note over DC,Base: deleteByID не вызывается
+        end
+    end

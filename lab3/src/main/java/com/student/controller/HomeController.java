@@ -21,6 +21,10 @@ public class HomeController implements IListener {
       Integer id = selectedId();
       if (id != null) { new EditStudentController(repository, view, id).open(); refresh(); }
     });
+    view.onDelete(() -> {
+      Integer id = selectedId();
+      if (id != null) new DeleteStudentController(repository, view).delete(id);
+    });
     repository.addListener(this);
     view.onClose(() -> repository.removeListener(this));
     view.onPrevious(() -> { if (currentPage > 1) currentPage--; refresh(); });
