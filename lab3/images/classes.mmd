@@ -1,0 +1,50 @@
+classDiagram
+    class IStudentRepository {
+      <<interface>>
+      getByID(id) Student
+      getShortListKN(k,n) List
+      getCount() int
+      add(student)
+      update(student)
+      deleteByID(id)
+    }
+    class ISubject {
+      <<interface>>
+      addListener(listener)
+      removeListener(listener)
+      notifyListeners()
+    }
+    class IListenedStudentRepository { <<interface>> }
+    class IListener {
+      <<interface>>
+      onChanged()
+    }
+    IStudentRepository <|-- IListenedStudentRepository
+    ISubject <|-- IListenedStudentRepository
+    IListenedStudentRepository <|.. StudentRepositoryListenedDecorator
+    StudentRepositoryListenedDecorator o--> IStudentRepository : делегирует
+    StudentRepositoryListenedDecorator o--> IListener : уведомляет
+    IListener <|.. HomeController
+    IListener <|.. DetailController
+    HomeController --> IListenedStudentRepository : getShortListKN
+    DetailController --> IListenedStudentRepository : getByID
+    HomeController --> HomeFrame : setData
+    HomeController ..> DetailController : создаёт
+    DetailController --> DetailFrame : setDetails
+    IStudentRepository <|.. StudentRepositoryFile
+    IStudentRepository <|.. StudentRepositoryDBAdapter
+    IStudentRepository <|.. StudentRepositoryFileDecorator
+    StudentRepositoryFileDecorator o--> IStudentRepository
+    StudentRepositoryDBAdapter --> StudentRepositoryDB
+    StudentRepositoryDB --> DatabaseConnectionManager
+    StudentRepositoryFile --> IStudentSerializer
+    StudentRepositoryFile o--> Student
+    IStudentSerializer <|.. StudentSerializerJSON
+    IStudentSerializer <|.. StudentSerializerYAML
+    StudentRepositoryFile --> Mapper
+    StudentRepositoryDBAdapter --> Mapper
+    Mapper ..> StudentShort
+    StudentRepositoryDB ..> StudentRecord
+    StudentRepositoryDB ..> StudentShortRecord
+    App ..> HomeController
+    App ..> StudentRepositoryListenedDecorator

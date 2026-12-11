@@ -1,0 +1,45 @@
+sequenceDiagram
+    actor User as Пользователь
+    participant Home as HomeFrame
+    participant HC as HomeController
+    participant DC as DetailController
+    participant Repo as StudentRepositoryListenedDecorator
+    participant Base as IStudentRepository
+    participant Detail as DetailFrame
+    HC->>Repo: addListener(this)
+    HC->>Repo: getCount(), getShortListKN(page, size)
+    Repo->>Base: getCount(), getShortListKN(page, size)
+    Base-->>HC: List StudentShort
+    HC->>Home: setData(rows), updatePagination(...)
+    User->>Home: Двойной щелчок по строке
+    Home->>HC: mouseClicked(event)
+    HC->>HC: selectedId() из currentIds
+    HC->>DC: new DetailController(repo, view, id), open()
+    DC->>Repo: getByID(id)
+    Repo->>Base: getByID(id)
+    Base-->>Repo: Student или null
+    Repo-->>DC: Student или null
+    alt Student не найден
+        DC->>Home: showError(...)
+    else Student найден
+        DC->>Detail: new DetailFrame(owner)
+        DC->>Detail: onClose(removeListener)
+        DC->>Repo: addListener(this)
+        DC->>DC: updateView(student), подготовить поля
+        DC->>Detail: setDetails(Object[][] data)
+        Note over DC,Detail: Данные из getByID попадают в таблицу формы через setDetails
+        DC->>Detail: setVisible(true)
+        opt Репозиторий изменён другим контроллером
+            Repo->>DC: onChanged()
+            DC->>Repo: getByID(id)
+            Repo-->>DC: актуальный Student или null
+            alt Запись существует
+                DC->>Detail: setDetails(актуальные данные)
+            else Запись удалена
+                DC->>Repo: removeListener(this)
+                DC->>Detail: dispose()
+            end
+        end
+        User->>Detail: Закрыть окно
+        Detail->>Repo: callback removeListener(controller)
+    end

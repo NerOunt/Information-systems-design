@@ -1,0 +1,58 @@
+package com.student.controller;
+
+import com.student.repository.IListenedStudentRepository;
+import com.student.view.HomeFrame;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.util.ArrayList;
+import java.util.List;
+
+public class HomeController implements IListener {
+  private final IListenedStudentRepository repository;
+  private final HomeFrame view;
+  private final List<Integer> currentIds = new ArrayList<>();
+  private int currentPage = 1;
+
+  public HomeController(IListenedStudentRepository repository, HomeFrame view) {
+    this.repository = repository;
+    this.view = view;
+    repository.addListener(this);
+    view.onClose(() -> repository.removeListener(this));
+    view.onPrevious(() -> { if (currentPage > 1) currentPage--; refresh(); });
+    view.onNext(() -> { currentPage++; refresh(); });
+    view.onPageSizeChange(() -> { currentPage = 1; refresh(); });
+    view.onTableMouse(new MouseAdapter() {
+      @Override public void mouseClicked(MouseEvent event) {
+        if (event.getClickCount() == 2) openDetails();
+      }
+    });
+  }
+  public void open() { refresh(); view.setVisible(true); }
+  @Override public void onChanged() { refresh(); }
+  private void refresh() {
+    try {
+      int count = repository.getCount();
+      int size = view.getPageSize();
+      int pages = Math.max(1, (int) ((count + (long) size - 1) / size));
+      currentPage = Math.max(1, Math.min(currentPage, pages));
+      var students = repository.getShortListKN(currentPage, size);
+      currentIds.clear();
+      List<Object[]> rows = new ArrayList<>();
+      for (var student : students) {
+        currentIds.add(student.getId());
+        rows.add(new Object[]{student.getId(), student.getName(), student.getPhone()});
+      }
+      view.setData(rows);
+      view.updatePagination(currentPage, pages, count);
+    } catch (RuntimeException error) { view.showError(error.getMessage()); }
+  }
+  private Integer selectedId() {
+    int row = view.getSelectedIndex();
+    if (row < 0 || row >= currentIds.size()) { view.showError("Выберите студента в таблице"); return null; }
+    return currentIds.get(row);
+  }
+  private void openDetails() {
+    Integer id = selectedId();
+    if (id != null) new DetailController(repository, view, id).open();
+  }
+}
