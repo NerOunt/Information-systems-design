@@ -10,7 +10,7 @@ sequenceDiagram
     User->>Home: Добавить
     Home->>HC: callback onAdd
     HC->>AC: new AddStudentController(repo, owner), open()
-    AC->>Form: new StudentFormFrame, setFields(пустые строки)
+    AC->>Form: new StudentFormFrame, initializeFields() → setFields(пустые строки)
     AC->>Form: onSave(onSave), onCancel(dispose), setVisible(true)
     User->>Form: Ввести данные, Сохранить
     Form->>AC: onSave()

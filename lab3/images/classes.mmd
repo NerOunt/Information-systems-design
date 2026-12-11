@@ -50,9 +50,12 @@ classDiagram
     App ..> StudentRepositoryListenedDecorator
     HomeController ..> AddStudentController
     AddStudentController --> IListenedStudentRepository : add
-    AddStudentController --> StudentFormFrame : getFields
+    BaseStudentFormController --> StudentFormFrame : setFields и getFields
     AddStudentController ..> Student : создаёт и валидирует
     HomeController ..> EditStudentController
     EditStudentController --> IListenedStudentRepository : getByID и update
-    EditStudentController --> StudentFormFrame : setFields и getFields
+    EditStudentController --> StudentFormFrame : initializeFields вызывает setFields
     EditStudentController ..> Student : новый объект с прежним ID
+    BaseStudentFormController <|-- AddStudentController
+    BaseStudentFormController <|-- EditStudentController
+    BaseStudentFormController --> IListenedStudentRepository

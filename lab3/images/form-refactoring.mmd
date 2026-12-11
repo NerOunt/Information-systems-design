@@ -1,0 +1,41 @@
+sequenceDiagram
+    participant HC as HomeController
+    participant Add as AddStudentController
+    participant Edit as EditStudentController
+    participant Base as BaseStudentFormController
+    participant Repo as IListenedStudentRepository
+    participant Form as StudentFormFrame
+    alt Добавление
+        HC->>Add: open() унаследован от Base
+        Add->>Base: общий жизненный цикл open()
+        Base->>Form: new StudentFormFrame(owner, title())
+        Base->>Add: initializeFields()
+        Add->>Form: setFields(пустые строки)
+    else Редактирование
+        HC->>Edit: open() унаследован от Base
+        Edit->>Base: общий жизненный цикл open()
+        Base->>Form: new StudentFormFrame(owner, title())
+        Base->>Edit: initializeFields()
+        Edit->>Repo: getByID(id)
+        Repo-->>Edit: Student или null
+        alt Student найден
+            Edit->>Form: setFields(поля Student)
+        else Не найден
+            Edit->>HC: owner.showError(...)
+            Base->>Form: dispose(), return
+        end
+    end
+    Note over Base,Form: При успешной инициализации используется один класс формы
+    Base->>Form: onSave(onSave), onCancel(dispose), setVisible(true)
+    Form->>Base: callback onSave()
+    Base->>Form: getFields()
+    Form-->>Base: значения полей
+    Base->>Base: new Student, проверка полей и уникальности
+    alt Добавление
+        Base->>Add: persist(student)
+        Add->>Repo: add(student)
+    else Редактирование
+        Base->>Edit: persist(student)
+        Edit->>Repo: update(student)
+    end
+    Base->>Form: dispose() после успешного сохранения
