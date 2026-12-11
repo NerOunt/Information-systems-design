@@ -1,10 +1,12 @@
 sequenceDiagram
     participant HC as HomeController
+    participant Home as HomeFrame
     participant Add as AddStudentController
     participant Edit as EditStudentController
     participant Base as BaseStudentFormController
     participant Repo as IListenedStudentRepository
     participant Form as StudentFormFrame
+    Note over Add,Base: Add или Edit — один объект, Base показывает выполнение унаследованных методов
     alt Добавление
         HC->>Add: open() унаследован от Base
         Add->>Base: общий жизненный цикл open()
@@ -21,7 +23,7 @@ sequenceDiagram
         alt Student найден
             Edit->>Form: setFields(поля Student)
         else Не найден
-            Edit->>HC: owner.showError(...)
+            Edit->>Home: showError(...)
             Base->>Form: dispose(), return
         end
     end

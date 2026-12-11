@@ -27,6 +27,8 @@ public class HomeFrame extends JFrame {
   private final JTextField filter = new JTextField(22);
   private final JButton applyFilter = new JButton("Найти");
   private final JButton resetFilter = new JButton("Сбросить");
+  private final JComboBox<String> sort = new JComboBox<>(new String[]{
+      "По ID ↑", "ФИО А–Я", "ФИО Я–А", "Телефон ↑", "Телефон ↓"});
 
   public HomeFrame() {
     super("Лабораторная 3 — Студенты");
@@ -36,6 +38,7 @@ public class HomeFrame extends JFrame {
     table.setName("students");
     JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT));
     actions.add(add); actions.add(edit); actions.add(delete);
+    sort.setName("sort"); actions.add(new JLabel("Сортировка:")); actions.add(sort);
     JPanel pages = new JPanel();
     pages.add(previous); pages.add(pagination); pages.add(next);
     pages.add(new JLabel("На странице:")); pages.add(pageSize);
@@ -63,6 +66,8 @@ public class HomeFrame extends JFrame {
     next.setEnabled(page < pages);
   }
   public int getSelectedIndex() { return table.getSelectedRow(); }
+  public int getSortIndex() { return sort.getSelectedIndex(); }
+  public void onSortChange(Runnable action) { sort.addActionListener(event -> action.run()); }
   public String getFilterText() { return filter.getText(); }
   public void setFilterText(String text) { filter.setText(text); }
   public void onFilter(Runnable action) {

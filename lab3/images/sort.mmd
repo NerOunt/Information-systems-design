@@ -1,0 +1,23 @@
+sequenceDiagram
+    actor User as Пользователь
+    participant View as HomeFrame
+    participant HC as HomeController
+    participant Query as QueryableStudentRepository
+    participant Decorator as StudentRepositoryFileDecorator
+    participant Base as IStudentRepository
+    User->>View: Выбрать порядок сортировки
+    View->>HC: callback onSortChange
+    HC->>View: getSortIndex()
+    View-->>HC: выбранный вариант
+    HC->>HC: changeSort(), Comparator, currentPage = 1
+    HC->>Query: setComparator(comparator)
+    Query->>Decorator: setComparator(comparator)
+    Query->>HC: notifyListeners() → onChanged()
+    HC->>Query: getCount(), getShortListKN(1, pageSize)
+    Query->>Decorator: getCount(), getShortListKN(1, pageSize)
+    Decorator->>Base: getShortListKN(1, Integer.MAX_VALUE)
+    Base-->>Decorator: все краткие записи
+    Decorator->>Decorator: filter → sorted → skip → limit
+    Decorator-->>HC: отсортированная страница через фасад
+    HC->>View: setData(rows), updatePagination(...)
+    Note over Query,Decorator: Predicate и Comparator реализованы в декораторе лабы 2

@@ -6,6 +6,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Comparator;
+import com.student.model.StudentShort;
 
 public class HomeController implements IListener {
   private final IQueryableStudentRepository repository;
@@ -16,6 +18,7 @@ public class HomeController implements IListener {
   public HomeController(IQueryableStudentRepository repository, HomeFrame view) {
     this.repository = repository;
     this.view = view;
+    view.onSortChange(this::changeSort);
     view.onFilter(() -> {
       String text = view.getFilterText().strip().toLowerCase(java.util.Locale.ROOT);
       currentPage = 1;
@@ -43,7 +46,7 @@ public class HomeController implements IListener {
       }
     });
   }
-  public void open() { refresh(); view.setVisible(true); }
+  public void open() { changeSort(); view.setVisible(true); }
   @Override public void onChanged() { refresh(); }
   private void refresh() {
     try {
@@ -70,5 +73,16 @@ public class HomeController implements IListener {
   private void openDetails() {
     Integer id = selectedId();
     if (id != null) new DetailController(repository, view, id).open();
+  }
+  private void changeSort() {
+    Comparator<StudentShort> comparator = switch (view.getSortIndex()) {
+      case 1 -> Comparator.comparing(StudentShort::getName, java.text.Collator.getInstance(java.util.Locale.forLanguageTag("ru")));
+      case 2 -> Comparator.comparing(StudentShort::getName, java.text.Collator.getInstance(java.util.Locale.forLanguageTag("ru"))).reversed();
+      case 3 -> Comparator.comparing(StudentShort::getPhone);
+      case 4 -> Comparator.comparing(StudentShort::getPhone).reversed();
+      default -> Comparator.comparingInt(StudentShort::getId);
+    };
+    currentPage = 1;
+    repository.setComparator(comparator.thenComparingInt(StudentShort::getId));
   }
 }

@@ -1,6 +1,7 @@
 sequenceDiagram
     actor User as Пользователь
     participant HC as HomeController
+    participant Home as HomeFrame
     participant EC as EditStudentController
     participant Repo as IListenedStudentRepository
     participant Base as IStudentRepository
@@ -9,14 +10,17 @@ sequenceDiagram
     User->>HC: Редактировать выбранную строку
     HC->>HC: selectedId() из currentIds
     HC->>EC: new EditStudentController(repo, owner, id), open()
+    Note over EC,Form: open() и onSave() унаследованы от BaseStudentFormController
+    EC->>Form: new StudentFormFrame(owner, title())
+    EC->>EC: initializeFields()
     EC->>Repo: getByID(id)
     Repo->>Base: getByID(id)
     Base-->>Repo: Student или null
     Repo-->>EC: Student или null
     alt Студент не найден
-        EC->>HC: owner.showError(...)
+        EC->>Home: showError(...)
+        EC->>Form: dispose(), return
     else Студент найден
-        EC->>Form: new StudentFormFrame(owner, title)
         EC->>Form: setFields(lastName, firstName, patronymic, address, phone)
         Note over EC,Form: Контроллер переносит значения Student из репозитория в текстовые поля
         EC->>Form: onSave(onSave), onCancel(dispose), setVisible(true)
@@ -40,7 +44,7 @@ sequenceDiagram
                 Repo->>HC: onChanged()
                 HC->>Repo: getCount(), getShortListKN(currentPage, size)
                 Repo-->>HC: актуальный краткий список
-                HC->>HC: view.setData(rows), updatePagination(...)
+                HC->>Home: setData(rows), updatePagination(...)
                 EC->>Form: dispose()
             end
         end

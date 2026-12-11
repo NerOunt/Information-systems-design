@@ -8,6 +8,65 @@ classDiagram
       update(student)
       deleteByID(id)
     }
+    class Student {
+      -int id
+      -String lastName
+      -String firstName
+      -String patronymic
+      -String address
+      -String phone
+      +getId() int
+      +getLastName() String
+      +getAddress() String
+      +getPhone() String
+      +isValidName(value) boolean
+      +isValidPhone(value) boolean
+    }
+    class StudentShort {
+      -int id
+      #String name
+      #String phone
+      +getId() int
+      +getName() String
+      +getPhone() String
+    }
+    class HomeController {
+      -int currentPage
+      -List currentIds
+      +open()
+      +onChanged()
+      -refresh()
+      -selectedId() Integer
+      -changeSort()
+    }
+    class DetailController {
+      -int studentId
+      +open()
+      +onChanged()
+      -updateView(student)
+    }
+    class BaseStudentFormController {
+      <<abstract>>
+      +open()
+      -onSave()
+      #initializeFields() boolean
+      #persist(student)
+    }
+    class HomeFrame {
+      +setData(rows)
+      +updatePagination(page,pages,count)
+      +getSelectedIndex() int
+    }
+    class StudentFormFrame {
+      +setFields(last,first,middle,address,phone)
+      +getFields() String[]
+      +onSave(callback)
+      +onCancel(callback)
+    }
+    class DetailFrame {
+      +setDetails(data)
+      +onClose(callback)
+    }
     class ISubject {
       <<interface>>
       addListener(listener)
@@ -41,8 +100,9 @@ classDiagram
     StudentRepositoryFile o--> Student
     IStudentSerializer <|.. StudentSerializerJSON
     IStudentSerializer <|.. StudentSerializerYAML
+    StudentSerializerJSON ..> AtomicFileWriter : безопасная замена файла
+    StudentSerializerYAML ..> AtomicFileWriter : безопасная замена файла
     StudentRepositoryFile --> Mapper
-    StudentRepositoryDBAdapter --> Mapper
     Mapper ..> StudentShort
     StudentRepositoryDB ..> StudentRecord
     StudentRepositoryDB ..> StudentShortRecord
@@ -62,8 +122,12 @@ classDiagram
     HomeController ..> DeleteStudentController
     DeleteStudentController --> IListenedStudentRepository : getByID и deleteByID
     DeleteStudentController --> HomeFrame : confirm и showError
-    class IQueryableStudentRepository { <<interface>> }
+    class IQueryableStudentRepository {
+      <<interface>>
+      setFilter(predicate)
+      setComparator(comparator)
+    }
     IListenedStudentRepository <|-- IQueryableStudentRepository
     IQueryableStudentRepository <|.. QueryableStudentRepository
     StudentRepositoryListenedDecorator <|-- QueryableStudentRepository
-    QueryableStudentRepository --> StudentRepositoryFileDecorator : setFilter
+    QueryableStudentRepository --> StudentRepositoryFileDecorator : setFilter и setComparator

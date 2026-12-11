@@ -7,6 +7,8 @@ sequenceDiagram
     participant Base as IStudentRepository
     participant Detail as DetailFrame
     HC->>Repo: addListener(this)
+    HC->>HC: open() → changeSort(), начальный порядок по ID
+    Note over HC,Repo: QueryableStudentRepository.setComparator уведомляет HomeController
     HC->>Repo: getCount(), getShortListKN(page, size)
     Repo->>Base: getCount(), getShortListKN(page, size)
     Base-->>HC: List StudentShort
