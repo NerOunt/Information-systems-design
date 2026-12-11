@@ -12,6 +12,8 @@
 
 - IStudentRepository задаёт общие операции поиска, просмотра страниц,
   добавления, обновления, удаления и подсчёта.
+- getShortListKN(k, n) возвращает страницу k размером n. getShortListLO(limit, offset)
+  пропускает offset записей и возвращает не более limit кратких карточек.
 - StudentRepositoryFile реализует этот интерфейс, хранит список студентов
   и поручает чтение и запись переданному IStudentSerializer.
 - StudentSerializerJSON и StudentSerializerYAML реализуют IStudentSerializer.

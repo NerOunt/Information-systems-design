@@ -73,7 +73,19 @@ public class StudentRepositoryFile implements IStudentRepository {
     if (k < 1 || n < 1) {
       throw new IllegalArgumentException("Номер страницы и размер должны быть положительными");
     }
-    return students.stream().skip((long) (k - 1) * n).limit(n).map(mapper::toShortStudent).toList();
+    return getShortList(n, (long) (k - 1) * n);
+  }
+
+  @Override
+  public List<StudentShort> getShortListLO(int limit, int offset) {
+    if (limit < 1 || offset < 0) {
+      throw new IllegalArgumentException("Лимит должен быть положительным, смещение — неотрицательным");
+    }
+    return getShortList(limit, offset);
+  }
+
+  private List<StudentShort> getShortList(int limit, long offset) {
+    return students.stream().skip(offset).limit(limit).map(mapper::toShortStudent).toList();
   }
 
   public void sortByLastName() {

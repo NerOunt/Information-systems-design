@@ -53,7 +53,18 @@ public class StudentRepositoryFileDecorator implements IStudentRepository {
       throw new IllegalArgumentException(
           "Ошибка пагинации: размер страницы (n) должен быть больше 0");
     }
+    return getShortList(n, (long) (k - 1) * n);
+  }
 
+  @Override
+  public List<StudentShort> getShortListLO(int limit, int offset) {
+    if (limit < 1 || offset < 0) {
+      throw new IllegalArgumentException("Лимит должен быть положительным, смещение — неотрицательным");
+    }
+    return getShortList(limit, offset);
+  }
+
+  private List<StudentShort> getShortList(int limit, long offset) {
     List<StudentShort> all = repository.getShortListKN(1, Integer.MAX_VALUE);
     var stream = all.stream();
 
@@ -65,9 +76,7 @@ public class StudentRepositoryFileDecorator implements IStudentRepository {
       stream = stream.sorted(shortComparator);
     }
 
-    long skipCount = (long) (k - 1) * n;
-
-    return stream.skip(skipCount).limit(n).toList();
+    return stream.skip(offset).limit(limit).toList();
   }
 
   @Override

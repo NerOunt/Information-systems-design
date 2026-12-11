@@ -11,6 +11,8 @@ public interface IStudentRepository {
 
   List<StudentShort> getShortListKN(int k, int n);
 
+  List<StudentShort> getShortListLO(int limit, int offset);
+
   int getCount();
 
   void add(Student student);

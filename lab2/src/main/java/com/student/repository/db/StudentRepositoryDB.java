@@ -33,12 +33,23 @@ public class StudentRepositoryDB {
     if (k < 1 || n < 1) {
       throw new IllegalArgumentException("Номер страницы и размер должны быть положительными");
     }
+    return getShortList(n, (long) (k - 1) * n);
+  }
+
+  public List<StudentShortRecord> getShortListLO(int limit, int offset) throws SQLException {
+    if (limit < 1 || offset < 0) {
+      throw new IllegalArgumentException("Лимит должен быть положительным, смещение — неотрицательным");
+    }
+    return getShortList(limit, offset);
+  }
+
+  private List<StudentShortRecord> getShortList(int limit, long offset) throws SQLException {
     String sql =
         "SELECT id, last_name, first_name, patronymic, phone FROM students ORDER BY id LIMIT ? OFFSET ?";
     try (Connection connection = getConnection();
         PreparedStatement statement = connection.prepareStatement(sql)) {
-      statement.setInt(1, n);
-      statement.setLong(2, (long) (k - 1) * n);
+      statement.setInt(1, limit);
+      statement.setLong(2, offset);
       try (ResultSet rows = statement.executeQuery()) {
         List<StudentShortRecord> result = new ArrayList<>();
         while (rows.next()) {

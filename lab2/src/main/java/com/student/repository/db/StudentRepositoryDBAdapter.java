@@ -62,6 +62,15 @@ public class StudentRepositoryDBAdapter implements IStudentRepository {
   }
 
   @Override
+  public List<StudentShort> getShortListLO(int limit, int offset) {
+    try {
+      return toShortStudents(databaseRepository.getShortListLO(limit, offset));
+    } catch (SQLException e) {
+      throw new IllegalStateException("Ошибка чтения краткого списка со смещением из БД", e);
+    }
+  }
+
+  @Override
   public int getCount() {
     try {
       return databaseRepository.getCount();
