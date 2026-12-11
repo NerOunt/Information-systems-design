@@ -48,3 +48,7 @@ classDiagram
     StudentRepositoryDB ..> StudentShortRecord
     App ..> HomeController
     App ..> StudentRepositoryListenedDecorator
+    HomeController ..> AddStudentController
+    AddStudentController --> IListenedStudentRepository : add
+    AddStudentController --> StudentFormFrame : getFields
+    AddStudentController ..> Student : создаёт и валидирует

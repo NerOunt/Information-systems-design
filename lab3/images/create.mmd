@@ -1,0 +1,37 @@
+sequenceDiagram
+    actor User as Пользователь
+    participant Home as HomeFrame
+    participant HC as HomeController
+    participant AC as AddStudentController
+    participant Form as StudentFormFrame
+    participant Model as Student
+    participant Repo as IListenedStudentRepository
+    participant Base as IStudentRepository
+    User->>Home: Добавить
+    Home->>HC: callback onAdd
+    HC->>AC: new AddStudentController(repo, owner), open()
+    AC->>Form: new StudentFormFrame, setFields(пустые строки)
+    AC->>Form: onSave(onSave), onCancel(dispose), setVisible(true)
+    User->>Form: Ввести данные, Сохранить
+    Form->>AC: onSave()
+    AC->>Form: getFields()
+    Form-->>AC: строки из полей
+    AC->>Model: new Student(fields), валидация
+    alt Некорректные поля
+        AC->>Form: showError(...), форма остаётся открытой
+    else Поля корректны
+        AC->>Repo: getByPhone(phone), проверка уникальности
+        alt Телефон занят
+            AC->>Form: showError(...)
+        else Телефон свободен
+            AC->>Repo: add(student)
+            Repo->>Base: add(student), сохранить
+            Base-->>Repo: успех
+            Repo->>HC: onChanged()
+            HC->>Repo: getCount(), getShortListKN(currentPage, size)
+            Repo-->>HC: актуальный краткий список
+            HC->>Home: setData(rows), updatePagination(...)
+            AC->>Form: dispose()
+        end
+    end
+    HC->>HC: refresh() после закрытия формы, текущая страница

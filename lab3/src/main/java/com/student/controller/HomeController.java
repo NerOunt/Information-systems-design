@@ -16,6 +16,7 @@ public class HomeController implements IListener {
   public HomeController(IListenedStudentRepository repository, HomeFrame view) {
     this.repository = repository;
     this.view = view;
+    view.onAdd(() -> { new AddStudentController(repository, view).open(); refresh(); });
     repository.addListener(this);
     view.onClose(() -> repository.removeListener(this));
     view.onPrevious(() -> { if (currentPage > 1) currentPage--; refresh(); });
