@@ -1,6 +1,6 @@
 package com.student.controller;
 
-import com.student.repository.IListenedStudentRepository;
+import com.student.repository.IQueryableStudentRepository;
 import com.student.view.HomeFrame;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -8,14 +8,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class HomeController implements IListener {
-  private final IListenedStudentRepository repository;
+  private final IQueryableStudentRepository repository;
   private final HomeFrame view;
   private final List<Integer> currentIds = new ArrayList<>();
   private int currentPage = 1;
 
-  public HomeController(IListenedStudentRepository repository, HomeFrame view) {
+  public HomeController(IQueryableStudentRepository repository, HomeFrame view) {
     this.repository = repository;
     this.view = view;
+    view.onFilter(() -> {
+      String text = view.getFilterText().strip().toLowerCase(java.util.Locale.ROOT);
+      currentPage = 1;
+      repository.setFilter(text.isEmpty() ? null : student ->
+          student.getName().toLowerCase(java.util.Locale.ROOT).contains(text) || student.getPhone().contains(text));
+    });
+    view.onResetFilter(() -> { currentPage = 1; view.setFilterText(""); repository.setFilter(null); });
     view.onAdd(() -> { new AddStudentController(repository, view).open(); refresh(); });
     view.onEdit(() -> {
       Integer id = selectedId();

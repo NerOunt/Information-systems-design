@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor User as Пользователь
+    participant View as HomeFrame
+    participant HC as HomeController
+    participant Query as QueryableStudentRepository
+    participant Decorator as StudentRepositoryFileDecorator
+    participant Base as IStudentRepository
+    User->>View: ФИО или телефон, Найти
+    View->>HC: callback onFilter
+    HC->>View: getFilterText()
+    View-->>HC: текст
+    HC->>HC: currentPage = 1, Predicate по краткому ФИО или телефону
+    HC->>Query: setFilter(predicate или null)
+    Query->>Decorator: setFilter(predicate)
+    Query->>HC: notifyListeners() → onChanged()
+    HC->>Query: getCount(), getShortListKN(currentPage, pageSize)
+    Query->>Decorator: getCount(), getShortListKN(...)
+    Decorator->>Base: getShortListKN(1, Integer.MAX_VALUE)
+    Base-->>Decorator: все краткие записи
+    Decorator->>Decorator: filter → skip → limit
+    Decorator-->>HC: отфильтрованные строки через фасад
+    HC->>View: setData(rows), updatePagination(...)
+    Note over Query,Decorator: Повторно используется декоратор лабы 2
+    User->>View: Сбросить
+    View->>HC: callback onResetFilter
+    HC->>View: setFilterText(пустая строка)
+    HC->>Query: setFilter(null), уведомление и обновление

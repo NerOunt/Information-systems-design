@@ -3,7 +3,7 @@ package com.student;
 import com.student.controller.HomeController;
 import com.student.mapper.Mapper;
 import com.student.repository.IStudentRepository;
-import com.student.repository.StudentRepositoryListenedDecorator;
+import com.student.repository.QueryableStudentRepository;
 import com.student.repository.file.StudentRepositoryFile;
 import com.student.serializer.IStudentSerializer;
 import com.student.serializer.StudentSerializerYAML;
@@ -19,7 +19,7 @@ public final class App {
         IStudentSerializer serializer = new StudentSerializerYAML("data/students.yaml");
         Mapper mapper = new Mapper();
         IStudentRepository baseRepository = new StudentRepositoryFile(serializer, mapper);
-        StudentRepositoryListenedDecorator repository = new StudentRepositoryListenedDecorator(baseRepository);
+        QueryableStudentRepository repository = new QueryableStudentRepository(baseRepository);
 
         HomeFrame view = new HomeFrame();
         HomeController controller = new HomeController(repository, view);

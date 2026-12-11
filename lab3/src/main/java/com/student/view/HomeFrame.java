@@ -24,6 +24,9 @@ public class HomeFrame extends JFrame {
   private final JButton next = new JButton("Вперёд");
   private final JComboBox<Integer> pageSize = new JComboBox<>(new Integer[]{5, 10, 20});
   private final JLabel pagination = new JLabel();
+  private final JTextField filter = new JTextField(22);
+  private final JButton applyFilter = new JButton("Найти");
+  private final JButton resetFilter = new JButton("Сбросить");
 
   public HomeFrame() {
     super("Лабораторная 3 — Студенты");
@@ -36,7 +39,13 @@ public class HomeFrame extends JFrame {
     JPanel pages = new JPanel();
     pages.add(previous); pages.add(pagination); pages.add(next);
     pages.add(new JLabel("На странице:")); pages.add(pageSize);
-    add(actions, BorderLayout.NORTH);
+    JPanel search = new JPanel(new FlowLayout(FlowLayout.LEFT));
+    filter.setName("filter");
+    search.add(new JLabel("ФИО или телефон:")); search.add(filter);
+    search.add(applyFilter); search.add(resetFilter);
+    JPanel header = new JPanel(new BorderLayout());
+    header.add(actions, BorderLayout.NORTH); header.add(search, BorderLayout.SOUTH);
+    add(header, BorderLayout.NORTH);
     add(new JScrollPane(table), BorderLayout.CENTER);
     add(pages, BorderLayout.SOUTH);
     setMinimumSize(new Dimension(700, 360));
@@ -54,6 +63,13 @@ public class HomeFrame extends JFrame {
     next.setEnabled(page < pages);
   }
   public int getSelectedIndex() { return table.getSelectedRow(); }
+  public String getFilterText() { return filter.getText(); }
+  public void setFilterText(String text) { filter.setText(text); }
+  public void onFilter(Runnable action) {
+    applyFilter.addActionListener(event -> action.run());
+    filter.addActionListener(event -> action.run());
+  }
+  public void onResetFilter(Runnable action) { resetFilter.addActionListener(event -> action.run()); }
   public int getPageSize() { return (Integer) pageSize.getSelectedItem(); }
   public void onAdd(Runnable action) { add.addActionListener(event -> action.run()); }
   public void onEdit(Runnable action) { edit.addActionListener(event -> action.run()); }

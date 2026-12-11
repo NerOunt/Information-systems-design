@@ -26,7 +26,7 @@ classDiagram
     StudentRepositoryListenedDecorator o--> IListener : уведомляет
     IListener <|.. HomeController
     IListener <|.. DetailController
-    HomeController --> IListenedStudentRepository : getShortListKN
+    HomeController --> IQueryableStudentRepository : getShortListKN и setFilter
     DetailController --> IListenedStudentRepository : getByID
     HomeController --> HomeFrame : setData
     HomeController ..> DetailController : создаёт
@@ -47,7 +47,7 @@ classDiagram
     StudentRepositoryDB ..> StudentRecord
     StudentRepositoryDB ..> StudentShortRecord
     App ..> HomeController
-    App ..> StudentRepositoryListenedDecorator
+    App ..> QueryableStudentRepository
     HomeController ..> AddStudentController
     AddStudentController --> IListenedStudentRepository : add
     BaseStudentFormController --> StudentFormFrame : setFields и getFields
@@ -62,3 +62,8 @@ classDiagram
     HomeController ..> DeleteStudentController
     DeleteStudentController --> IListenedStudentRepository : getByID и deleteByID
     DeleteStudentController --> HomeFrame : confirm и showError
+    class IQueryableStudentRepository { <<interface>> }
+    IListenedStudentRepository <|-- IQueryableStudentRepository
+    IQueryableStudentRepository <|.. QueryableStudentRepository
+    StudentRepositoryListenedDecorator <|-- QueryableStudentRepository
+    QueryableStudentRepository --> StudentRepositoryFileDecorator : setFilter
