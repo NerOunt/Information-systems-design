@@ -52,3 +52,7 @@ classDiagram
     AddStudentController --> IListenedStudentRepository : add
     AddStudentController --> StudentFormFrame : getFields
     AddStudentController ..> Student : создаёт и валидирует
+    HomeController ..> EditStudentController
+    EditStudentController --> IListenedStudentRepository : getByID и update
+    EditStudentController --> StudentFormFrame : setFields и getFields
+    EditStudentController ..> Student : новый объект с прежним ID

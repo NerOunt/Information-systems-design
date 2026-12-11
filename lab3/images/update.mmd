@@ -1,0 +1,48 @@
+sequenceDiagram
+    actor User as Пользователь
+    participant HC as HomeController
+    participant EC as EditStudentController
+    participant Repo as IListenedStudentRepository
+    participant Base as IStudentRepository
+    participant Form as StudentFormFrame
+    participant Model as Student
+    User->>HC: Редактировать выбранную строку
+    HC->>HC: selectedId() из currentIds
+    HC->>EC: new EditStudentController(repo, owner, id), open()
+    EC->>Repo: getByID(id)
+    Repo->>Base: getByID(id)
+    Base-->>Repo: Student или null
+    Repo-->>EC: Student или null
+    alt Студент не найден
+        EC->>HC: owner.showError(...)
+    else Студент найден
+        EC->>Form: new StudentFormFrame(owner, title)
+        EC->>Form: setFields(lastName, firstName, patronymic, address, phone)
+        Note over EC,Form: Контроллер переносит значения Student из репозитория в текстовые поля
+        EC->>Form: onSave(onSave), onCancel(dispose), setVisible(true)
+        alt Отмена или закрытие
+            User->>Form: Отмена
+            Form->>Form: callback dispose()
+            Note over Repo,Form: Объект в репозитории не изменяется
+        else Сохранение
+            User->>Form: Изменить поля, Сохранить
+            Form->>EC: onSave()
+            EC->>Form: getFields()
+            Form-->>EC: строки
+            EC->>Model: new Student(прежний id, новые поля)
+            EC->>Repo: getByPhone(phone), исключить собственный ID
+            alt Ошибка валидации или занятый телефон
+                EC->>Form: showError(...), форма остаётся открытой
+            else Данные корректны
+                EC->>Repo: update(updated)
+                Repo->>Base: update(updated), сохранить
+                Base-->>Repo: успех
+                Repo->>HC: onChanged()
+                HC->>Repo: getCount(), getShortListKN(currentPage, size)
+                Repo-->>HC: актуальный краткий список
+                HC->>HC: view.setData(rows), updatePagination(...)
+                EC->>Form: dispose()
+            end
+        end
+        HC->>HC: refresh() после закрытия формы
+    end
